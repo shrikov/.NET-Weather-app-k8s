@@ -1,0 +1,603 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TruweatherAPI</name>
+    </assembly>
+    <members>
+        <member name="T:TruweatherAPI.Controllers.AdminController">
+            <summary>
+            Admin-only endpoints for user management and system overview.
+            Requires the "Admin" role.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.#ctor(TruweatherCore.Services.Interfaces.IAdminService)">
+            <summary>
+            Admin-only endpoints for user management and system overview.
+            Requires the "Admin" role.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.GetUsers(System.String)">
+            <summary>Get all users with optional search.</summary>
+            <param name="search">Optional search term to filter by email or name</param>
+            <response code="200">List of users</response>
+            <response code="403">User is not an admin</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.GetUserDetail(System.String)">
+            <summary>Get detailed information about a specific user.</summary>
+            <param name="id">User ID</param>
+            <response code="200">Detailed user info</response>
+            <response code="404">User not found</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.UpdateUserRole(System.String,TruweatherCore.Models.DTOs.UpdateRoleRequest)">
+            <summary>Update a user's role.</summary>
+            <param name="id">User ID</param>
+            <param name="request">New role (Admin or User)</param>
+            <response code="204">Role updated</response>
+            <response code="404">User not found</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.DeleteUser(System.String)">
+            <summary>Delete a user account.</summary>
+            <param name="id">User ID</param>
+            <response code="204">User deleted</response>
+            <response code="404">User not found</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.GetSystemStats">
+            <summary>Get system-wide statistics.</summary>
+            <response code="200">System stats</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AdminController.GetAllAlerts">
+            <summary>Get all weather alerts across all users.</summary>
+            <response code="200">List of all alerts with user info</response>
+        </member>
+        <member name="T:TruweatherAPI.Controllers.AuthController">
+             <summary>
+             API endpoints for user authentication and account management.
+            
+             Provides secure user registration, login with JWT tokens, token refresh mechanism,
+             and logout functionality. All tokens use HS256 signing and expire after 60 minutes.
+             Refresh tokens last 30 days and are used to obtain new access tokens without re-login.
+            
+             Rate limit: 10 requests per minute per IP address.
+             </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.#ctor(TruweatherCore.Services.Interfaces.IAuthService,Microsoft.Extensions.Logging.ILogger{TruweatherAPI.Controllers.AuthController})">
+             <summary>
+             API endpoints for user authentication and account management.
+            
+             Provides secure user registration, login with JWT tokens, token refresh mechanism,
+             and logout functionality. All tokens use HS256 signing and expire after 60 minutes.
+             Refresh tokens last 30 days and are used to obtain new access tokens without re-login.
+            
+             Rate limit: 10 requests per minute per IP address.
+             </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.Register(TruweatherCore.Models.DTOs.RegisterRequest)">
+            <summary>Register a new user account and obtain JWT tokens.</summary>
+            <remarks>
+            Creates a new user account with the provided email and password.
+            Password must be at least 8 characters and contain uppercase, lowercase, digit, and special character.
+            On success, returns access token (60 min expiry) and refresh token (30 day expiry).
+            </remarks>
+            <param name="request">Registration details (email, password, passwordConfirm)</param>
+            <response code="200">Registration successful, access and refresh tokens returned</response>
+            <response code="400">Validation error (weak password, email already registered, etc)</response>
+            <response code="429">Rate limit exceeded (10 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.Login(TruweatherCore.Models.DTOs.LoginRequest)">
+            <summary>Authenticate user with email and password, obtain JWT tokens.</summary>
+            <remarks>
+            Validates email and password against stored user credentials.
+            Returns access token (60 min) and refresh token (30 days).
+            Store tokens in secure client storage and include access token in Authorization header
+            for subsequent API requests: Authorization: Bearer {accessToken}
+            </remarks>
+            <param name="request">Login credentials (email, password)</param>
+            <response code="200">Login successful, access and refresh tokens returned</response>
+            <response code="401">Invalid email or password</response>
+            <response code="429">Rate limit exceeded (10 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.RefreshToken(TruweatherCore.Models.DTOs.RefreshTokenRequest)">
+            <summary>Obtain a new access token using a valid refresh token.</summary>
+            <remarks>
+            Call this endpoint when access token expires (every 60 minutes).
+            Refresh token lasts 30 days and allows obtaining new access tokens without user re-authentication.
+            Returns new access token and optionally a new refresh token.
+            </remarks>
+            <param name="request">Refresh token (obtain from login or previous refresh)</param>
+            <response code="200">Token refresh successful, new access token returned</response>
+            <response code="401">Invalid, expired, or revoked refresh token</response>
+            <response code="429">Rate limit exceeded (10 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.VerifyEmail(TruweatherCore.Models.DTOs.VerifyEmailRequest)">
+            <summary>Verify email address with verification token.</summary>
+            <param name="request">Email and verification token</param>
+            <response code="200">Email verified successfully</response>
+            <response code="400">Invalid token or email</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.ForgotPassword(TruweatherCore.Models.DTOs.ForgotPasswordRequest)">
+            <summary>Request a password reset email.</summary>
+            <param name="request">Email address</param>
+            <response code="200">Reset email sent (or user doesn't exist - same response for security)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.ResetPassword(TruweatherCore.Models.DTOs.ResetPasswordRequest)">
+            <summary>Reset password using token from email.</summary>
+            <param name="request">Email, token, new password</param>
+            <response code="200">Password reset successful</response>
+            <response code="400">Invalid token or weak password</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.AuthController.Logout">
+            <summary>Log out the current user and invalidate their refresh token.</summary>
+            <remarks>
+            Requires valid JWT access token in Authorization header.
+            Invalidates the user's refresh token, preventing further token refreshes.
+            Client should clear stored tokens and redirect to login page.
+            </remarks>
+            <response code="200">Logout successful, refresh token invalidated</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+        </member>
+        <member name="T:TruweatherAPI.Controllers.NotificationController">
+            <summary>
+            API endpoints for user notification management.
+            Provides access to alert-triggered notifications with read/unread tracking.
+            All endpoints require JWT authentication.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.NotificationController.#ctor(TruweatherCore.Services.Interfaces.INotificationService)">
+            <summary>
+            API endpoints for user notification management.
+            Provides access to alert-triggered notifications with read/unread tracking.
+            All endpoints require JWT authentication.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.NotificationController.GetNotifications">
+            <summary>Get all notifications for the authenticated user.</summary>
+            <response code="200">List of notifications ordered by most recent first</response>
+            <response code="401">Unauthorized</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.NotificationController.GetUnreadCount">
+            <summary>Get the count of unread notifications.</summary>
+            <response code="200">Unread notification count</response>
+            <response code="401">Unauthorized</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.NotificationController.MarkAsRead(System.Int32)">
+            <summary>Mark a specific notification as read.</summary>
+            <param name="id">Notification ID</param>
+            <response code="204">Notification marked as read</response>
+            <response code="404">Notification not found</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.NotificationController.MarkAllAsRead">
+            <summary>Mark all notifications as read.</summary>
+            <response code="204">All notifications marked as read</response>
+        </member>
+        <member name="T:TruweatherAPI.Controllers.PreferencesController">
+             <summary>
+             API endpoints for user preference and settings management.
+            
+             Provides endpoints to retrieve and update user settings including temperature unit (Celsius/Fahrenheit),
+             wind speed unit (m/s, km/h, mph), language/locale (10 languages), theme preference (light/dark),
+             and notification preferences. Preferences auto-created on first user registration.
+            
+             All endpoints require JWT authentication via Authorization header.
+             Rate limit: 100 requests per minute per IP address.
+             </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.PreferencesController.#ctor(TruweatherCore.Services.Interfaces.IPreferencesService,Microsoft.Extensions.Logging.ILogger{TruweatherAPI.Controllers.PreferencesController})">
+             <summary>
+             API endpoints for user preference and settings management.
+            
+             Provides endpoints to retrieve and update user settings including temperature unit (Celsius/Fahrenheit),
+             wind speed unit (m/s, km/h, mph), language/locale (10 languages), theme preference (light/dark),
+             and notification preferences. Preferences auto-created on first user registration.
+            
+             All endpoints require JWT authentication via Authorization header.
+             Rate limit: 100 requests per minute per IP address.
+             </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.PreferencesController.GetUserId">
+            <summary>
+            Extract user ID from JWT claims.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.PreferencesController.GetPreferences">
+             <summary>Get the authenticated user's preferences and settings.</summary>
+             <remarks>
+             Returns all user settings including:
+             - TemperatureUnit: "Celsius" or "Fahrenheit"
+             - WindSpeedUnit: "ms" (m/s), "kmh" (km/h), or "mph"
+             - Language: "en", "es", "fr", "de", "it", "pt", "ru", "zh", "ja", "ko"
+             - Theme: "light", "dark", or "auto"
+             - NotificationsEnabled: boolean flag for push notifications
+            
+             Preferences are auto-created with defaults on first user registration.
+             </remarks>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.PreferencesController.UpdatePreferences(TruweatherCore.Models.DTOs.UpdatePreferencesRequest)">
+             <summary>Update the authenticated user's preferences and settings.</summary>
+             <remarks>
+             Supports partial updates - only include fields to be changed.
+             Null/missing fields are not updated, preserving existing values.
+            
+             Valid values:
+             - TemperatureUnit: "Celsius", "Fahrenheit"
+             - WindSpeedUnit: "ms", "kmh", "mph"
+             - Language: "en", "es", "fr", "de", "it", "pt", "ru", "zh", "ja", "ko"
+             - Theme: "light", "dark", "auto"
+             - NotificationsEnabled: true/false
+            
+             Example: Update language only while keeping other settings:
+             ```
+             PUT /api/preferences
+             { "language": "es" }
+             ```
+             </remarks>
+        </member>
+        <member name="T:TruweatherAPI.Controllers.WeatherController">
+             <summary>
+             API endpoints for weather data, location management, and alert configuration.
+            
+             Provides real-time weather from Open-Meteo API (free, no API key), 7-day forecasts,
+             saved location CRUD, and weather alert setup. Includes response caching (60 seconds)
+             and in-memory data cache (60 minutes) with database fallback on API failure.
+            
+             All endpoints require JWT authentication via Authorization header.
+             Rate limit: 100 requests per minute per IP address.
+             </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.#ctor(TruweatherCore.Services.Interfaces.IWeatherService,Microsoft.Extensions.Logging.ILogger{TruweatherAPI.Controllers.WeatherController})">
+             <summary>
+             API endpoints for weather data, location management, and alert configuration.
+            
+             Provides real-time weather from Open-Meteo API (free, no API key), 7-day forecasts,
+             saved location CRUD, and weather alert setup. Includes response caching (60 seconds)
+             and in-memory data cache (60 minutes) with database fallback on API failure.
+            
+             All endpoints require JWT authentication via Authorization header.
+             Rate limit: 100 requests per minute per IP address.
+             </summary>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.GetCurrentWeather(System.Decimal,System.Decimal)">
+             <summary>Get current weather conditions for specified latitude and longitude.</summary>
+             <remarks>
+             Returns real-time weather data from Open-Meteo API including temperature, feels-like,
+             humidity, wind speed/direction, pressure, visibility, and condition description.
+            
+             **Caching**: Response cached by browser for 60 seconds. Server-side cached for 60 minutes.
+             X-Data-Source header indicates source: "Live" (API), "MemoryCache", "Database" (fallback), or "Fallback" (mock).
+            
+             **Coordinates**: Use decimal format. Queries to saved locations may be cached longer.
+             </remarks>
+             <param name="latitude">Latitude in decimal degrees (-90 to 90). Examples: 40.7128, -33.8688</param>
+             <param name="longitude">Longitude in decimal degrees (-180 to 180). Examples: -74.0060, 151.2093</param>
+             <response code="200">Current weather data with temperature, conditions, and forecast metadata</response>
+             <response code="401">Unauthorized - Valid JWT access token required in Authorization header</response>
+             <response code="404">Weather data unavailable (typically no Open-Meteo coverage for coordinates)</response>
+             <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.GetForecast(System.Decimal,System.Decimal)">
+             <summary>Get 7-day weather forecast for specified latitude and longitude.</summary>
+             <remarks>
+             Returns 7-day weather forecast from Open-Meteo API with daily high/low/average temperatures,
+             condition descriptions, humidity, wind speed, precipitation, and weather icons.
+            
+             **Caching**: Response cached by browser for 60 seconds. Server-side cached for 60 minutes.
+             X-Data-Source header indicates source: "Live" (API), "MemoryCache", or "Fallback" (mock data).
+            
+             **Forecast Accuracy**: Updates daily. Accuracy decreases 5-7 days out.
+             </remarks>
+             <param name="latitude">Latitude in decimal degrees (-90 to 90)</param>
+             <param name="longitude">Longitude in decimal degrees (-180 to 180)</param>
+             <response code="200">7-day forecast with daily conditions, temperatures, and precipitation</response>
+             <response code="401">Unauthorized - Valid JWT access token required</response>
+             <response code="404">Forecast data unavailable (typically no Open-Meteo coverage)</response>
+             <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.GetSavedLocations">
+            <summary>Get all saved locations for the authenticated user.</summary>
+            <remarks>
+            Returns all locations saved by the user, including name, coordinates, and default flag.
+            Each location has a unique ID used for managing alerts and fetching location-specific weather.
+            Default location is the initial location shown when user logs in.
+            </remarks>
+            <response code="200">Array of saved locations with IDs, names, coordinates, and default status</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.AddSavedLocation(TruweatherCore.Models.DTOs.CreateLocationRequest)">
+            <summary>Add a new saved location for the authenticated user.</summary>
+            <remarks>
+            Creates a new saved location with name and coordinates. User can mark as default.
+            Only one location can be default; setting a new default updates the previous one.
+            Location ID is returned in response and used for weather queries and alert setup.
+            </remarks>
+            <param name="request">Location details (name, latitude, longitude, isDefault)</param>
+            <response code="201">Location created successfully, returns location with auto-generated ID</response>
+            <response code="400">Validation error (invalid coordinates, empty name, etc)</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.UpdateSavedLocation(System.Int32,TruweatherCore.Models.DTOs.UpdateLocationRequest)">
+            <summary>Update an existing saved location by ID.</summary>
+            <remarks>
+            Allows updating location name and default status. Coordinates are read-only.
+            User can only update their own locations (enforced via UserId claim).
+            Only one location can be default at a time.
+            </remarks>
+            <param name="id">Location ID to update (must belong to authenticated user)</param>
+            <param name="request">Updated details (name, isDefault). Omit to keep unchanged.</param>
+            <response code="204">Location updated successfully</response>
+            <response code="400">Validation error (invalid name, etc)</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="404">Location not found or does not belong to user</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.DeleteSavedLocation(System.Int32)">
+            <summary>Delete a saved location by ID.</summary>
+            <remarks>
+            Removes location and all associated weather alerts. User can only delete their own locations.
+            Cannot delete if it's the last location; at least one location required.
+            If deleted location was default, no new default is auto-assigned.
+            </remarks>
+            <param name="id">Location ID to delete (must belong to authenticated user)</param>
+            <response code="204">Location deleted successfully, with all associated alerts</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="404">Location not found or does not belong to user</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.GetWeatherAlerts">
+            <summary>Get all weather alerts configured by the authenticated user.</summary>
+            <remarks>
+            Returns alerts with trigger conditions (e.g., temp greater than 90, humidity less than 30%).
+            Each alert linked to a specific saved location and alert type (temperature, wind, etc).
+            IsEnabled indicates whether alert is active.
+            </remarks>
+            <response code="200">Array of alerts with location ID, type, condition, threshold, and enabled status</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.CreateWeatherAlert(TruweatherCore.Models.DTOs.CreateWeatherAlertRequest)">
+            <summary>Create a new weather alert for a saved location.</summary>
+            <remarks>
+            Triggers notifications when weather condition is met (e.g., temp greater than threshold).
+            AlertType: "temperature", "wind", "precipitation", "humidity", "pressure".
+            Condition: greater than, less than, equals, etc.
+            Example: AlertType=temperature, Condition=greater than, Threshold=90 for alerts when temp exceeds 90.
+            </remarks>
+            <param name="request">Alert configuration (savedLocationId, alertType, condition, threshold)</param>
+            <response code="201">Alert created successfully, returns alert with auto-generated ID</response>
+            <response code="400">Validation error (invalid location ID, threshold format, etc)</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.UpdateWeatherAlert(System.Int32,TruweatherCore.Models.DTOs.UpdateWeatherAlertRequest)">
+            <summary>Update an existing weather alert by ID.</summary>
+            <remarks>
+            Allows modifying alert type, condition, threshold, and enabled status.
+            User can only update their own alerts (enforced via UserId claim).
+            </remarks>
+            <param name="id">Alert ID to update (must belong to authenticated user)</param>
+            <param name="request">Updated alert configuration (type, condition, threshold, isEnabled)</param>
+            <response code="204">Alert updated successfully</response>
+            <response code="400">Validation error in request</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="404">Alert not found or does not belong to user</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="M:TruweatherAPI.Controllers.WeatherController.DeleteWeatherAlert(System.Int32)">
+            <summary>Delete a weather alert by ID.</summary>
+            <remarks>
+            Removes the alert permanently. User can only delete their own alerts.
+            Deleting does not affect the associated saved location.
+            </remarks>
+            <param name="id">Alert ID to delete (must belong to authenticated user)</param>
+            <response code="204">Alert deleted successfully</response>
+            <response code="401">Unauthorized - Valid JWT access token required</response>
+            <response code="404">Alert not found or does not belong to user</response>
+            <response code="429">Rate limit exceeded (100 requests/minute)</response>
+        </member>
+        <member name="T:TruweatherAPI.Data.SeedData">
+            <summary>
+            Seeds default roles and optionally promotes a configured admin user on startup.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Data.TruweatherDbContextFactory">
+            <summary>
+            Factory for creating TruweatherDbContext instances at design time.
+            This is used by EF Core tools (migrations, etc.) to create a DbContext without running the full application.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Migrations.AddRefreshTokens">
+            <inheritdoc />
+        </member>
+        <member name="M:TruweatherAPI.Migrations.AddRefreshTokens.Up(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:TruweatherAPI.Migrations.AddRefreshTokens.Down(Microsoft.EntityFrameworkCore.Migrations.MigrationBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="M:TruweatherAPI.Migrations.AddRefreshTokens.BuildTargetModel(Microsoft.EntityFrameworkCore.ModelBuilder)">
+            <inheritdoc />
+        </member>
+        <member name="T:TruweatherAPI.Services.AlertEvaluationService">
+            <summary>
+            Background service that evaluates weather alerts every N minutes.
+            Fetches live weather data and compares against user-defined alert thresholds.
+            Creates notifications when conditions are met and resets when conditions clear.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.AlertEvaluationService.#ctor(Microsoft.Extensions.DependencyInjection.IServiceScopeFactory,Microsoft.Extensions.Configuration.IConfiguration,Microsoft.Extensions.Logging.ILogger{TruweatherAPI.Services.AlertEvaluationService})">
+            <summary>
+            Background service that evaluates weather alerts every N minutes.
+            Fetches live weather data and compares against user-defined alert thresholds.
+            Creates notifications when conditions are met and resets when conditions clear.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.NoOpEmailService">
+            <summary>
+            No-op email service for development and testing.
+            Logs email details instead of sending.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.NoOpEmailService.#ctor(Microsoft.Extensions.Logging.ILogger{TruweatherAPI.Services.NoOpEmailService})">
+            <summary>
+            No-op email service for development and testing.
+            Logs email details instead of sending.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.OpenMeteo.OpenMeteoCurrentResponse">
+            <summary>
+            Open-Meteo API response for current weather data.
+            Maps to https://api.open-meteo.com/v1/forecast endpoint with current parameters.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.OpenMeteo.OpenMeteoForecastResponse">
+            <summary>
+            Open-Meteo API response for daily forecast data.
+            Maps to https://api.open-meteo.com/v1/forecast endpoint with daily parameters.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.OpenMeteo.OpenMeteoWeatherService">
+            <summary>
+            Service for fetching real weather data from Open-Meteo API.
+            Open-Meteo is free, no API key required, unlimited requests.
+            API Reference: https://open-meteo.com/en/docs
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.OpenMeteo.OpenMeteoWeatherService.GetCurrentWeatherAsync(System.Decimal,System.Decimal,System.String)">
+            <summary>
+            Get current weather for specified coordinates.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.OpenMeteo.OpenMeteoWeatherService.GetForecastAsync(System.Decimal,System.Decimal,System.String)">
+            <summary>
+            Get 7-day weather forecast for specified coordinates.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.OpenMeteo.WeatherCodeMapper">
+            <summary>
+            Maps Open-Meteo WMO weather codes to human-readable conditions.
+            Reference: https://www.weatherapi.com/docs/weather_codes.asp
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.OpenMeteo.WeatherCodeMapper.GetWeatherDescription(System.Int32)">
+            <summary>
+            Get condition and description from WMO weather code.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.OpenMeteo.WeatherCodeMapper.GetIconUrl(System.Int32)">
+            <summary>
+            Get weather icon URL based on WMO code (uses placeholder for now).
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.PreferencesService">
+            <summary>
+            Service for managing user preferences.
+            Implements IPreferencesService interface for API/Web/Mobile consumption.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.PreferencesService.#ctor(TruweatherAPI.Data.TruweatherDbContext)">
+            <summary>
+            Service for managing user preferences.
+            Implements IPreferencesService interface for API/Web/Mobile consumption.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.PreferencesService.CreateDefaultPreferencesAsync(System.String)">
+            <summary>
+            Create default preferences for a new user.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.PreferencesService.MapToDto(TruweatherAPI.Models.UserPreferences)">
+            <summary>
+            Map UserPreferences entity to DTO.
+            </summary>
+        </member>
+        <member name="T:TruweatherAPI.Services.WeatherService">
+            <summary>
+            Weather service that implements IWeatherService interface.
+            Fetches real weather data from Open-Meteo API with in-memory caching.
+            Falls back to database-stored weather data if API is unavailable.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.#ctor(TruweatherAPI.Data.TruweatherDbContext,Microsoft.Extensions.Caching.Memory.IMemoryCache,TruweatherAPI.Services.OpenMeteo.OpenMeteoWeatherService,Microsoft.Extensions.Configuration.IConfiguration,Microsoft.AspNetCore.Http.IHttpContextAccessor)">
+            <summary>
+            Weather service that implements IWeatherService interface.
+            Fetches real weather data from Open-Meteo API with in-memory caching.
+            Falls back to database-stored weather data if API is unavailable.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.GetLocationNameAsync(System.Decimal,System.Decimal)">
+            <summary>
+            Get location name from saved locations if it matches the coordinates.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.GetStoredWeatherAsync(System.Decimal,System.Decimal)">
+            <summary>
+            Get stored weather data from database as fallback.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.GetLocationIdAsync(System.Decimal,System.Decimal)">
+            <summary>
+            Get location ID from coordinates.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.GetMockForecastFallback(System.Decimal,System.Decimal,System.String)">
+            <summary>
+            Generate mock forecast as fallback when API is unavailable.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.SetDataSourceHeader(System.String)">
+            <summary>
+            Set the X-Data-Source response header to indicate where data came from.
+            </summary>
+        </member>
+        <member name="M:TruweatherAPI.Services.WeatherService.PersistWeatherToDbAsync(System.Decimal,System.Decimal,TruweatherCore.Models.DTOs.CurrentWeatherDto)">
+            <summary>
+            Persist fetched weather to the database if it matches a saved location.
+            Wraps in try/catch so a DB failure doesn't break the API response.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

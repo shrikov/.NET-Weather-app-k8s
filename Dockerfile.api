@@ -1,0 +1,27 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy only the projects needed for the API to compile
+COPY Truweather.sln ./
+COPY TruweatherCore/TruweatherCore.csproj TruweatherCore/
+COPY TruweatherAPI/TruweatherAPI.csproj TruweatherAPI/
+
+# Target ONLY the API project for restore
+RUN dotnet restore TruweatherAPI/TruweatherAPI.csproj
+
+# Copy everything else and build
+COPY . .
+WORKDIR /src/TruweatherAPI
+RUN dotnet publish TruweatherAPI.csproj -c Release -o /app/out
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+
+USER root
+RUN apt-get update && apt-get install -y icu-devtools libicu-dev && rm -rf /var/lib/apt/lists/*
+USER $APP_UID
+
+COPY --from=build /app/out .
+EXPOSE 5000
+ENV ASPNETCORE_URLS=http://+:5000
+ENTRYPOINT ["dotnet", "TruweatherAPI.dll"]

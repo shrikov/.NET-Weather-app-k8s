@@ -1,0 +1,678 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>TruweatherCore</name>
+    </assembly>
+    <members>
+        <member name="T:TruweatherCore.Constants.ApiEndpoints">
+            <summary>
+            API endpoint paths used by Web and Mobile clients.
+            Base URL is configured per environment (http://localhost:5000 for dev, production URL for prod).
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Constants.ErrorMessages">
+            <summary>
+            Standard error messages used across API, Web, and Mobile for consistency.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Constants.ValidationRules">
+            <summary>
+            Validation rules and constraints shared across API, Web, and Mobile.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Exceptions.ApiException">
+            <summary>
+            Exception thrown when API communication fails or returns an error.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Exceptions.TruweatherException">
+            <summary>
+            Base exception for Truweather application errors.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Exceptions.ValidationException">
+            <summary>
+            Exception thrown when input validation fails.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Http.HttpClientWrapper">
+            <summary>
+            Wrapper around HttpClient for standardized API communication across Web and Mobile.
+            Handles common concerns: error handling, response deserialization, header management.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.SetBearerToken(System.String)">
+            <summary>
+            Set the JWT bearer token for authenticated requests.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.GetAsync``1(System.String)">
+            <summary>
+            Perform a GET request and deserialize response.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.PostAsync``1(System.String,System.Object)">
+            <summary>
+            Perform a POST request with JSON body and deserialize response.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.PutAsync``1(System.String,System.Object)">
+            <summary>
+            Perform a PUT request with JSON body and deserialize response.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.DeleteAsync(System.String)">
+            <summary>
+            Perform a DELETE request.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.GetStringAsync(System.String)">
+            <summary>
+            Get raw string response (useful for non-JSON responses).
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.HttpClientWrapper.HandleResponse``1(System.Net.Http.HttpResponseMessage)">
+            <summary>
+            Handle HTTP response and deserialize or throw appropriate exception.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Http.ITokenStorage">
+            <summary>
+            Interface for storing and retrieving authentication tokens.
+            Web uses localStorage, Mobile uses AsyncStorage - each implements this interface.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.ITokenStorage.SaveTokensAsync(System.String,System.String)">
+            <summary>
+            Save access token and refresh token.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.ITokenStorage.GetAccessTokenAsync">
+            <summary>
+            Get the stored access token.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.ITokenStorage.GetRefreshTokenAsync">
+            <summary>
+            Get the stored refresh token.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.ITokenStorage.ClearTokensAsync">
+            <summary>
+            Clear all stored tokens (on logout).
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Http.ITokenStorage.HasTokensAsync">
+            <summary>
+            Check if tokens are stored.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.AdminUserDto">
+            <summary>Admin view of a user account.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.AdminUserDto.#ctor(System.String,System.String,System.String,System.Boolean,System.DateTime,System.Nullable{System.DateTime},System.Collections.Generic.List{System.String},System.Int32,System.Int32)">
+            <summary>Admin view of a user account.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.AdminUserDetailDto">
+            <summary>Detailed admin view of a user.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.AdminUserDetailDto.#ctor(System.String,System.String,System.String,System.Boolean,System.DateTime,System.Nullable{System.DateTime},System.Collections.Generic.List{System.String},System.Collections.Generic.List{TruweatherCore.Models.DTOs.SavedLocationDto},System.Collections.Generic.List{TruweatherCore.Models.DTOs.WeatherAlertDto},TruweatherCore.Models.DTOs.UserPreferencesDto)">
+            <summary>Detailed admin view of a user.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.SystemStatsDto">
+            <summary>System-wide statistics for admin dashboard.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.SystemStatsDto.#ctor(System.Int32,System.Int32,System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>System-wide statistics for admin dashboard.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.AdminAlertDto">
+            <summary>Admin view of a weather alert with user info.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.AdminAlertDto.#ctor(System.Int32,System.String,System.String,System.Int32,System.String,System.String,System.String,System.Decimal,System.Boolean,System.Boolean,System.DateTime,System.Nullable{System.DateTime})">
+            <summary>Admin view of a weather alert with user info.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UpdateRoleRequest">
+            <summary>Request to update a user's role.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UpdateRoleRequest.#ctor(System.String)">
+            <summary>Request to update a user's role.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ApiResponse`1">
+            <summary>
+            Standard API response wrapper for all endpoints.
+            Provides consistent response format across the entire API.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.ApiResponse`1.#ctor(System.Boolean,System.String,`0,TruweatherCore.Models.DTOs.ApiError)">
+            <summary>
+            Standard API response wrapper for all endpoints.
+            Provides consistent response format across the entire API.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ApiError">
+            <summary>
+            Standard API error response format.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.ApiError.#ctor(System.String,System.String,System.Collections.Generic.Dictionary{System.String,System.String[]},System.String)">
+            <summary>
+            Standard API error response format.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.PaginatedResponse`1">
+            <summary>
+            Pagination wrapper for list responses.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.PaginatedResponse`1.#ctor(System.Collections.Generic.List{`0},System.Int32,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            Pagination wrapper for list responses.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ApiErrorCodes">
+            <summary>
+            Common API error codes used throughout the application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.RegisterRequest">
+            <summary>Request body for user registration.</summary>
+        </member>
+        <member name="P:TruweatherCore.Models.DTOs.RegisterRequest.Email">
+            <summary>User's email address.</summary>
+        </member>
+        <member name="P:TruweatherCore.Models.DTOs.RegisterRequest.Password">
+            <summary>User's password (minimum 8 characters).</summary>
+        </member>
+        <member name="P:TruweatherCore.Models.DTOs.RegisterRequest.ConfirmPassword">
+            <summary>Password confirmation (must match Password).</summary>
+        </member>
+        <member name="P:TruweatherCore.Models.DTOs.RegisterRequest.FullName">
+            <summary>User's full name (optional, max 100 characters).</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.LoginRequest">
+            <summary>Request body for user login.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.LoginRequest.#ctor(System.String,System.String)">
+            <summary>Request body for user login.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.AuthResponse">
+            <summary>Response body for authentication requests (register, login, refresh).</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.AuthResponse.#ctor(System.Boolean,System.String,System.String,System.String,TruweatherCore.Models.DTOs.UserDto)">
+            <summary>Response body for authentication requests (register, login, refresh).</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.RefreshTokenRequest">
+            <summary>Request body for token refresh.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.RefreshTokenRequest.#ctor(System.String)">
+            <summary>Request body for token refresh.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UserDto">
+            <summary>User profile information.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UserDto.#ctor(System.String,System.String,System.String,System.Boolean,System.DateTime)">
+            <summary>User profile information.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.VerifyEmailRequest">
+            <summary>Request body for email verification.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.VerifyEmailRequest.#ctor(System.String,System.String)">
+            <summary>Request body for email verification.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ForgotPasswordRequest">
+            <summary>Request body for initiating password reset.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.ForgotPasswordRequest.#ctor(System.String)">
+            <summary>Request body for initiating password reset.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ResetPasswordRequest">
+            <summary>Request body for resetting password with token.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.NotificationDto">
+            <summary>Notification data for the user.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.NotificationDto.#ctor(System.Int32,System.Nullable{System.Int32},System.String,System.String,System.Boolean,System.DateTime)">
+            <summary>Notification data for the user.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UnreadCountDto">
+            <summary>Count of unread notifications.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UnreadCountDto.#ctor(System.Int32)">
+            <summary>Count of unread notifications.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UserPreferencesDto">
+            <summary>User preference settings for weather display and notifications.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UserPreferencesDto.#ctor(System.String,System.String,System.Boolean,System.Boolean,System.String,System.String,System.Int32)">
+            <summary>User preference settings for weather display and notifications.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UpdatePreferencesRequest">
+            <summary>Request body for updating user preferences. All fields are optional.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UpdatePreferencesRequest.#ctor(System.String,System.String,System.Nullable{System.Boolean},System.Nullable{System.Boolean},System.String,System.String,System.Nullable{System.Int32})">
+            <summary>Request body for updating user preferences. All fields are optional.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.CurrentWeatherDto">
+            <summary>Current weather conditions for a location.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.CurrentWeatherDto.#ctor(System.String,System.Decimal,System.Decimal,System.Decimal,System.Decimal,System.String,System.String,System.Int32,System.Decimal,System.Int32,System.Decimal,System.Int32,System.String,System.DateTime)">
+            <summary>Current weather conditions for a location.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ForecastDto">
+            <summary>7-day weather forecast for a location.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.ForecastDto.#ctor(System.String,System.Decimal,System.Decimal,System.Collections.Generic.List{TruweatherCore.Models.DTOs.ForecastDayDto})">
+            <summary>7-day weather forecast for a location.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.ForecastDayDto">
+            <summary>Weather forecast for a single day.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.ForecastDayDto.#ctor(System.DateTime,System.Decimal,System.Decimal,System.Decimal,System.String,System.String,System.Int32,System.Decimal,System.Decimal,System.String)">
+            <summary>Weather forecast for a single day.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.SavedLocationDto">
+            <summary>A location saved by the user.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.SavedLocationDto.#ctor(System.Int32,System.String,System.Decimal,System.Decimal,System.Boolean)">
+            <summary>A location saved by the user.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.CreateLocationRequest">
+            <summary>Request body for creating a new saved location.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.CreateLocationRequest.#ctor(System.String,System.Decimal,System.Decimal,System.Boolean)">
+            <summary>Request body for creating a new saved location.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UpdateLocationRequest">
+            <summary>Request body for updating a saved location.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UpdateLocationRequest.#ctor(System.String,System.Boolean)">
+            <summary>Request body for updating a saved location.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.WeatherAlertDto">
+            <summary>A weather alert configuration.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.WeatherAlertDto.#ctor(System.Int32,System.Int32,System.String,System.String,System.Decimal,System.Boolean,System.DateTime)">
+            <summary>A weather alert configuration.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.CreateWeatherAlertRequest">
+            <summary>Request body for creating a new weather alert.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.CreateWeatherAlertRequest.#ctor(System.Int32,System.String,System.String,System.Decimal)">
+            <summary>Request body for creating a new weather alert.</summary>
+        </member>
+        <member name="T:TruweatherCore.Models.DTOs.UpdateWeatherAlertRequest">
+            <summary>Request body for updating a weather alert.</summary>
+        </member>
+        <member name="M:TruweatherCore.Models.DTOs.UpdateWeatherAlertRequest.#ctor(System.String,System.String,System.Decimal,System.Boolean)">
+            <summary>Request body for updating a weather alert.</summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.ChineseResources">
+            <summary>
+            Chinese (zh) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.EnglishResources">
+            <summary>
+            English (en) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.FrenchResources">
+            <summary>
+            French (fr) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.GermanResources">
+            <summary>
+            German (de) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.ItalianResources">
+            <summary>
+            Italian (it) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.JapaneseResources">
+            <summary>
+            Japanese (ja) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.KoreanResources">
+            <summary>
+            Korean (ko) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.PortugueseResources">
+            <summary>
+            Portuguese (pt) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.ResourceManager">
+            <summary>
+            Centralized resource manager for handling localized strings across API, Web, and Mobile.
+            Supports multiple languages with fallback to English.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Resources.ResourceManager.SetLanguage(System.String)">
+            <summary>
+            Set the current language for resource strings.
+            Falls back to English if language not available.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Resources.ResourceManager.GetString(System.String)">
+            <summary>
+            Get a localized string by key.
+            Returns the key itself if translation not found.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Resources.ResourceManager.GetString(System.String,System.ValueTuple{System.String,System.String}[])">
+            <summary>
+            Get a localized string with string interpolation support.
+            Usage: GetString("welcome_message", ("name", "John"))
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Resources.ResourceManager.HasKey(System.String)">
+            <summary>
+            Check if a specific key exists in current language.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Resources.ResourceManager.GetAvailableLanguages">
+            <summary>
+            Get all available language codes.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Resources.ResourceManager.GetCurrentLanguage">
+            <summary>
+            Get current language code.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.RussianResources">
+            <summary>
+            Russian (ru) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Resources.SpanishResources">
+            <summary>
+            Spanish (es) language resource strings for Truweather application.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Services.Interfaces.IAdminService">
+            <summary>
+            Interface for admin operations: user management, system stats, alert overview.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Services.Interfaces.IAuthService">
+            <summary>
+            Interface for authentication operations shared across API, Web, and Mobile.
+            API implements business logic; Web/Mobile use HttpClient to call API endpoints.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.RegisterAsync(TruweatherCore.Models.DTOs.RegisterRequest)">
+            <summary>
+            Register a new user account.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.LoginAsync(TruweatherCore.Models.DTOs.LoginRequest)">
+            <summary>
+            Authenticate user with email and password, returns JWT tokens.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.RefreshTokenAsync(System.String)">
+            <summary>
+            Refresh expired access token using refresh token.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.LogoutAsync(System.String)">
+            <summary>
+            Logout user and invalidate tokens.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.VerifyEmailAsync(System.String,System.String)">
+            <summary>
+            Verify user's email with verification token.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.ForgotPasswordAsync(System.String)">
+            <summary>
+            Initiate password reset by sending reset email.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IAuthService.ResetPasswordAsync(System.String,System.String,System.String)">
+            <summary>
+            Reset password using token from email.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Services.Interfaces.IEmailService">
+            <summary>
+            Interface for sending emails (alerts, verification, password reset).
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Services.Interfaces.INotificationService">
+            <summary>
+            Interface for notification CRUD operations.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Services.Interfaces.IPreferencesService">
+            <summary>
+            Interface for user preferences management shared across API, Web, and Mobile.
+            API implements business logic; Web/Mobile use HttpClient to call API endpoints.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IPreferencesService.GetPreferencesAsync(System.String)">
+            <summary>
+            Get user preferences for the current user.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IPreferencesService.UpdatePreferencesAsync(System.String,TruweatherCore.Models.DTOs.UpdatePreferencesRequest)">
+            <summary>
+            Update user preferences.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Services.Interfaces.IWeatherService">
+            <summary>
+            Interface for weather data and location management shared across API, Web, and Mobile.
+            API implements business logic; Web/Mobile use HttpClient to call API endpoints.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.GetCurrentWeatherAsync(System.Decimal,System.Decimal)">
+            <summary>
+            Get current weather for specified coordinates.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.GetForecastAsync(System.Decimal,System.Decimal)">
+            <summary>
+            Get 7-day weather forecast for specified coordinates.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.GetSavedLocationsAsync(System.String)">
+            <summary>
+            Get all saved locations for the current user.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.AddSavedLocationAsync(System.String,TruweatherCore.Models.DTOs.CreateLocationRequest)">
+            <summary>
+            Add a new saved location for the current user.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.UpdateSavedLocationAsync(System.String,System.Int32,TruweatherCore.Models.DTOs.UpdateLocationRequest)">
+            <summary>
+            Update an existing saved location.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.DeleteSavedLocationAsync(System.String,System.Int32)">
+            <summary>
+            Delete a saved location.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.GetWeatherAlertsAsync(System.String)">
+            <summary>
+            Get all weather alerts for the current user.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.CreateWeatherAlertAsync(System.String,TruweatherCore.Models.DTOs.CreateWeatherAlertRequest)">
+            <summary>
+            Create a new weather alert.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.UpdateWeatherAlertAsync(System.String,System.Int32,TruweatherCore.Models.DTOs.UpdateWeatherAlertRequest)">
+            <summary>
+            Update an existing weather alert.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Services.Interfaces.IWeatherService.DeleteWeatherAlertAsync(System.String,System.Int32)">
+            <summary>
+            Delete a weather alert.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Utilities.CoordinateValidator">
+            <summary>
+            Utility for validating geographic coordinates.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.CoordinateValidator.IsValidLatitude(System.Decimal)">
+            <summary>
+            Validate latitude is within valid range (-90 to 90).
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.CoordinateValidator.IsValidLongitude(System.Decimal)">
+            <summary>
+            Validate longitude is within valid range (-180 to 180).
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.CoordinateValidator.IsValidCoordinates(System.Decimal,System.Decimal)">
+            <summary>
+            Validate both latitude and longitude are within valid ranges.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.CoordinateValidator.CalculateDistance(System.Decimal,System.Decimal,System.Decimal,System.Decimal)">
+            <summary>
+            Calculate distance between two coordinates using Haversine formula (in kilometers).
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.CoordinateValidator.Format(System.Decimal,System.Decimal)">
+            <summary>
+            Format coordinates for display.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Utilities.DateTimeFormatter">
+            <summary>
+            Utility for formatting dates and times consistently across Web and Mobile.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.FormatShortDate(System.DateTime)">
+            <summary>
+            Format date as short date string (e.g., "Jan 15, 2024").
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.FormatDateTime(System.DateTime)">
+            <summary>
+            Format date and time (e.g., "Jan 15, 2024 2:30 PM").
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.FormatTime(System.DateTime)">
+            <summary>
+            Format time only (e.g., "2:30 PM").
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.FormatRelativeTime(System.DateTime)">
+            <summary>
+            Format relative time (e.g., "2 hours ago", "in 3 days").
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.FormatForecastDate(System.DateTime)">
+            <summary>
+            Format date for forecast display (e.g., "Mon, Jan 15" or "Tomorrow" or "Today").
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.GetDayName(System.DateTime)">
+            <summary>
+            Get day of week name.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.DateTimeFormatter.GetMonthName(System.DateTime)">
+            <summary>
+            Get month name.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Utilities.TemperatureConverter">
+            <summary>
+            Utility for converting temperatures between Celsius, Fahrenheit, and Kelvin.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.TemperatureConverter.CelsiusToFahrenheit(System.Decimal)">
+            <summary>
+            Convert Celsius to Fahrenheit.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.TemperatureConverter.CelsiusToKelvin(System.Decimal)">
+            <summary>
+            Convert Celsius to Kelvin.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.TemperatureConverter.FahrenheitToCelsius(System.Decimal)">
+            <summary>
+            Convert Fahrenheit to Celsius.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.TemperatureConverter.KelvinToCelsius(System.Decimal)">
+            <summary>
+            Convert Kelvin to Celsius.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.TemperatureConverter.Convert(System.Decimal,System.String,System.String)">
+            <summary>
+            Convert temperature from one unit to another.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.TemperatureConverter.Format(System.Decimal,System.String)">
+            <summary>
+            Format temperature with unit symbol.
+            </summary>
+        </member>
+        <member name="T:TruweatherCore.Utilities.WindSpeedConverter">
+            <summary>
+            Utility for converting wind speeds between different units.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.MsToKmh(System.Decimal)">
+            <summary>
+            Convert meters per second to kilometers per hour.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.MsToMph(System.Decimal)">
+            <summary>
+            Convert meters per second to miles per hour.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.MsToKnots(System.Decimal)">
+            <summary>
+            Convert meters per second to knots.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.KmhToMs(System.Decimal)">
+            <summary>
+            Convert kilometers per hour to meters per second.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.MphToMs(System.Decimal)">
+            <summary>
+            Convert miles per hour to meters per second.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.KnotsToMs(System.Decimal)">
+            <summary>
+            Convert knots to meters per second.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.Convert(System.Decimal,System.String,System.String)">
+            <summary>
+            Convert wind speed from one unit to another.
+            Internal representation is always m/s.
+            </summary>
+        </member>
+        <member name="M:TruweatherCore.Utilities.WindSpeedConverter.Format(System.Decimal,System.String)">
+            <summary>
+            Format wind speed with unit symbol.
+            </summary>
+        </member>
+    </members>
+</doc>

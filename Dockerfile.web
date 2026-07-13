@@ -1,0 +1,22 @@
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+
+# Copy only the projects needed for the Web Frontend to compile
+COPY Truweather.sln ./
+COPY TruweatherCore/TruweatherCore.csproj TruweatherCore/
+COPY TruweatherWeb/TruweatherWeb.csproj TruweatherWeb/
+
+# Target ONLY the Web project for restore
+RUN dotnet restore TruweatherWeb/TruweatherWeb.csproj
+
+# Copy everything else and build
+COPY . .
+WORKDIR /src/TruweatherWeb
+RUN dotnet publish TruweatherWeb.csproj -c Release -o /app/out
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/out .
+EXPOSE 5001
+ENV ASPNETCORE_URLS=http://+:5001
+ENTRYPOINT ["dotnet", "TruweatherWeb.dll"]

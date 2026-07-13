@@ -1,0 +1,14 @@
+/home/sherif/Projects/Truweather/TruweatherCore/bin/Debug/net10.0/TruweatherCore.deps.json
+/home/sherif/Projects/Truweather/TruweatherCore/bin/Debug/net10.0/TruweatherCore.dll
+/home/sherif/Projects/Truweather/TruweatherCore/bin/Debug/net10.0/TruweatherCore.pdb
+/home/sherif/Projects/Truweather/TruweatherCore/bin/Debug/net10.0/TruweatherCore.xml
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.GeneratedMSBuildEditorConfig.editorconfig
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.AssemblyInfoInputs.cache
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.AssemblyInfo.cs
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.csproj.CoreCompileInputs.cache
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.sourcelink.json
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.dll
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/refint/TruweatherCore.dll
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.xml
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/TruweatherCore.pdb
+/home/sherif/Projects/Truweather/TruweatherCore/obj/Debug/net10.0/ref/TruweatherCore.dll

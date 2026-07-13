@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "dgSpecHash": "XngsPBISw+U=",
+  "success": true,
+  "projectFilePath": "/home/sherif/Projects/Truweather/TruweatherWeb/TruweatherWeb.csproj",
+  "expectedPackageFiles": [
+    "/home/sherif/.nuget/packages/microsoft.aspnetcore.app.internal.assets/10.0.9/microsoft.aspnetcore.app.internal.assets.10.0.9.nupkg.sha512"
+  ],
+  "logs": []
+}

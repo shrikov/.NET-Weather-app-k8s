@@ -1,0 +1,30 @@
+docker rm -f truweather-sql
+
+docker run -d   --name truweather-sql   --network truweather-net   -e "ACCEPT_EULA=Y"   -e "MSSQL_SA_PASSWORD=P@ssw0rd"   -p 1433:1433   mcr.microsoft.com/mssql/server:2022-latest
+
+docker rm truweather-api-app
+
+
+docker build -t truweather-api -f Dockerfile.api .
+
+
+docker run -d --name truweather-api-app --network truweather-net -p 5000:5000 truweather-api
+
+
+curl -I http://localhost:5000/swagger/index.html
+
+
+docker ps -a
+
+docker logs truweather-api-app
+
+docker rm -f truweather-web-app
+
+docker build -t truweather-web -f Dockerfile.web .
+
+docker run -d \
+  --name truweather-web-app \
+  --network truweather-net \
+  -p 5028:5001 \
+  -e ApiBaseUrl=http://truweather-api-app:5000 \
+  truweather-web
